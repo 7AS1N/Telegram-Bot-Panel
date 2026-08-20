@@ -37,80 +37,185 @@
       {% if bot_info %}
         {% if bot_info.ok %}
           <div class="hint" style="margin-top:8px;">
-            Connected as <b>@{{ bot_info.result.username }}</b> <span class="badge ok">online</span>
+            Connected as <b>@{{ bot_info.result.username }}</b>
+            <span class="badge ok">online</span>
           </div>
         {% else %}
           <div class="hint" style="margin-top:8px;">
-            Could not verify bot: {{ bot_info.description }} <span class="badge no">error</span>
+            Could not verify bot: {{ bot_info.description }}
+            <span class="badge no">error</span>
           </div>
         {% endif %}
       {% endif %}
 
       <form method="POST">
         <input type="hidden" name="action" value="save_token" />
-        <label for="bot_token">Telegram Bot API token</label>
-        <input type="password" name="bot_token" id="bot_token" value="{{ bot_token }}"
-               placeholder="123456789:AAExampleTokenFromBotFather" />
+
+        <label for="bot_token">
+          Telegram Bot API token
+        </label>
+
+        <input
+          type="password"
+          name="bot_token"
+          id="bot_token"
+          value="{{ bot_token }}"
+          placeholder="123456789:AAExampleTokenFromBotFather"
+        />
+
         <div class="hint">
-          Get this from <a href="https://t.me/BotFather" target="_blank">@BotFather</a> on Telegram
+          Get this from
+          <a
+            href="https://t.me/BotFather"
+            target="_blank"
+          >@BotFather</a>
+          on Telegram
           (send <code>/newbot</code> or <code>/token</code>).
-          You can also set it as an environment variable named <code>BOT_TOKEN</code>
-          in cPanel's "Environment variables" section instead of storing it here.
+
+          You can also set it as an environment variable named
+          <code>BOT_TOKEN</code> in cPanel's "Environment variables"
+          section instead of storing it here.
         </div>
+
         <div class="actions">
-          <button type="submit">Save token</button>
+          <button type="submit">
+            Save token
+          </button>
         </div>
       </form>
     </div>
 
+
+    <!-- ================================================= -->
+    <!-- AUTOMATIC CHANNEL/GROUP DETECTION -->
+    <!-- ================================================= -->
+
     <div class="card">
-      <h2>Channels &amp; groups</h2>
+      <h2>Channels &amp; Groups</h2>
+
       <div class="hint">
-        Add the bot as admin to your channel/group first, then add its numeric chat ID here
-        (channels usually look like <code>-1001234567890</code>, or use <code>@channelusername</code>
-        for public channels).
+        <strong>Automatic detection is enabled.</strong>
+
+        <br><br>
+
+        You do not need to manually enter a Chat ID.
+
+        Simply add this bot to your Telegram group or channel
+        and give it the required administrator permission.
+
+        <br><br>
+
+        Once Telegram detects the bot's permission,
+        the group or channel will automatically appear
+        in the list below and in the Compose dropdown.
       </div>
+
 
       <table>
         <thead>
-          <tr><th>Name</th><th>Chat ID</th><th></th></tr>
-        </thead>
-        <tbody>
-          {% for c in channels %}
           <tr>
-            <td>{{ c.name }}</td>
-            <td>{{ c.chat_id }}</td>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Chat ID</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for c in channels %}
+
+          <tr>
+
+            <td>
+              {{ c.name }}
+            </td>
+
+            <td>
+              {{ c.type or "—" }}
+            </td>
+
+            <td>
+              {{ c.chat_id }}
+            </td>
+
             <td>
               <form method="POST" style="margin:0;">
-                <input type="hidden" name="action" value="delete_channel" />
-                <input type="hidden" name="index" value="{{ loop.index0 }}" />
-                <button type="submit" class="danger">Remove</button>
+
+                <input
+                  type="hidden"
+                  name="action"
+                  value="delete_channel"
+                />
+
+                <input
+                  type="hidden"
+                  name="index"
+                  value="{{ loop.index0 }}"
+                />
+
+                <button
+                  type="submit"
+                  class="danger"
+                >
+                  Remove
+                </button>
+
               </form>
             </td>
+
           </tr>
+
           {% else %}
-          <tr><td colspan="3" class="hint">No channels added yet.</td></tr>
+
+          <tr>
+            <td
+              colspan="4"
+              class="hint"
+            >
+              No channels or groups detected yet.
+            </td>
+          </tr>
+
           {% endfor %}
+
         </tbody>
       </table>
 
-      <form method="POST" style="margin-top:18px;">
-        <input type="hidden" name="action" value="add_channel" />
-        <div class="row">
-          <div>
-            <label for="channel_name">Display name</label>
-            <input type="text" name="channel_name" id="channel_name" placeholder="My Announcements Channel" />
-          </div>
-          <div>
-            <label for="channel_id">Chat ID or @username</label>
-            <input type="text" name="channel_id" id="channel_id" placeholder="-1001234567890" />
-          </div>
-        </div>
-        <div class="actions">
-          <button type="submit">Add channel</button>
-        </div>
-      </form>
+
+      <div class="hint" style="margin-top:18px;">
+
+        <strong>How to connect a new Telegram destination:</strong>
+
+        <ol style="margin-top:10px;">
+
+          <li>
+            Add the bot to your Telegram group or channel.
+          </li>
+
+          <li>
+            Give the bot the required administrator permission.
+          </li>
+
+          <li>
+            Telegram will automatically notify this system.
+          </li>
+
+          <li>
+            The destination will automatically appear here.
+          </li>
+
+          <li>
+            You can then select it from the
+            <strong>Compose</strong> page.
+          </li>
+
+        </ol>
+
+      </div>
+
     </div>
+
   </div>
 </body>
 </html>
