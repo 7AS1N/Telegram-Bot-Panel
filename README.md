@@ -46,19 +46,39 @@ pip install -r requirements.txt
 Or use the "Run Pip Install" button on the app page and point it at
 `requirements.txt`.
 
-## 4. (Optional) Set the bot token as an environment variable
+## 4. Set the bot token and webhook URL as environment variables
 
-In the same Python App page, under **Environment variables**, click
-**Add variable** and add:
+In the same **Python App** page, under **Environment variables**, click **Add variable** and add the following variables:
 
-- Name: `BOT_TOKEN`
-- Value: the token you got from [@BotFather](https://t.me/BotFather)
+### `BOT_TOKEN`
 
-This is the more secure option — it overrides whatever is saved on the
-Settings page. If you skip this, you can instead paste the token directly
-into the app's Settings page after it's running.
+* **Name:** `BOT_TOKEN`
+* **Value:** The token you received from [@BotFather](https://t.me/BotFather)
 
-Click **Restart** on the app page after adding/changing variables.
+### `WEBHOOK_BASE_URL`
+
+* **Name:** `WEBHOOK_BASE_URL`
+* **Value:** Your public HTTPS domain, for example:
+
+```text
+https://yourdomain.com
+```
+
+The application will use this URL to automatically configure the Telegram webhook. Make sure the URL uses **HTTPS** and points to your domain where the Python application is running.
+
+For example:
+
+```text
+BOT_TOKEN=123456789:AAxxxxxxxxxxxxxxxxxxxx
+WEBHOOK_BASE_URL=https://yourdomain.com
+```
+
+Using environment variables is the recommended and more secure option because sensitive configuration such as the bot token is kept outside the application code.
+
+After adding or changing the environment variables, click **Restart** on the Python App page so the application loads the new values.
+
+> **Important:** Do not add `/webhook` to `WEBHOOK_BASE_URL` unless your application specifically requires it. The application will handle the webhook endpoint automatically.
+
 
 ## 5. Open the app
 
