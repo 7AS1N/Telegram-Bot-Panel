@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Telegram Publisher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Telegram Publisher</div>
+    <nav>
+      <a href="{{ url_for('index') }}" class="active">Compose</a>
+      <a href="{{ url_for('settings') }}">Settings</a>
+    </nav>
+  </div>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% if not token_set %}
+      <div class="flash error">
+        No bot token configured yet. Go to <a href="{{ url_for('settings') }}">Settings</a> to add one.
+      </div>
+    {% endif %}
+
+    <div class="card">
+      <h2>Compose a post</h2>
+      <form method="POST" action="{{ url_for('publish') }}" enctype="multipart/form-data" id="publish-form">
+
+        <label for="chat_id">Post to</label>
+        <select name="chat_id" id="chat_id" required>
+          <option value="" disabled selected>Select a channel or group…</option>
+          {% for c in channels %}
+            <option value="{{ c.chat_id }}">{{ c.name }} ({{ c.chat_id }})</option>
+          {% endfor %}
+        </select>
+        {% if not channels %}
+          <div class="hint">No channels added yet. Add one in <a href="{{ url_for('settings') }}">Settings</a>.</div>
+        {% endif %}
+
+        <label for="text">Message text</label>
+        <textarea name="text" id="text" placeholder="Write your message..." required></textarea>
+
+        <label for="parse_mode">Formatting</label>
+        <select name="parse_mode" id="parse_mode">
+          <option value="HTML" selected>HTML (bold, italic, links, etc.)</option>
+          <option value="Markdown">Markdown</option>
+          <option value="">Plain text</option>
+        </select>
+        <div class="helpformat">
+          HTML: <code>&lt;b&gt;bold&lt;/b&gt;</code>, <code>&lt;i&gt;italic&lt;/i&gt;</code>,
+          <code>&lt;u&gt;underline&lt;/u&gt;</code>, <code>&lt;a href="url"&gt;link&lt;/a&gt;</code>,
+          <code>&lt;code&gt;mono&lt;/code&gt;</code>
+        </div>
+
+        <label for="image">Image (optional)</label>
+        <input type="file" name="image" id="image" accept="image/png,image/jpeg,image/gif,image/webp" />
+        <div class="hint">If provided, the image is posted with your text as the caption.</div>
+
+        <label>Buttons (optional)</label>
+        <div id="buttons-container"></div>
+        <button type="button" class="secondary" id="add-button-row">+ Add button</button>
+        <input type="hidden" name="buttons_json" id="buttons_json" value="[]" />
+
+        <div class="actions">
+          <button type="submit">Publish to Telegram</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const container = document.getElementById('buttons-container');
+    const addBtn = document.getElementById('add-button-row');
+    const form = document.getElementById('publish-form');
+    const hiddenField = document.getElementById('buttons_json');
+
+    function addRow(text = '', url = '') {
+      const row = document.createElement('div');
+      row.className = 'button-row';
+      row.innerHTML = `
+        <input type="text" placeholder="Button text" class="btn-text" value="${text}">
+        <input type="url" placeholder="https://..." class="btn-url" value="${url}">
+        <button type="button" class="danger remove-row">✕</button>
+      `;
+      row.querySelector('.remove-row').addEventListener('click', () => row.remove());
+      container.appendChild(row);
+    }
+
+    addBtn.addEventListener('click', () => addRow());
+
+    form.addEventListener('submit', () => {
+      const rows = container.querySelectorAll('.button-row');
+      const buttons = [];
+      rows.forEach(row => {
+        const text = row.querySelector('.btn-text').value.trim();
+        const url = row.querySelector('.btn-url').value.trim();
+        if (text && url) {
+          buttons.push([{ text: text, url: url }]);
+        }
+      });
+      hiddenField.value = JSON.stringify(buttons);
+    });
+  </script>
+</body>
+</html>

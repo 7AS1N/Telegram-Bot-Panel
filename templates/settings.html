@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Settings - Telegram Publisher</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Telegram Publisher</div>
+    <nav>
+      <a href="{{ url_for('index') }}">Compose</a>
+      <a href="{{ url_for('settings') }}" class="active">Settings</a>
+    </nav>
+  </div>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      <h2>Bot token</h2>
+
+      {% if env_token_active %}
+        <div class="hint">
+          A <code>BOT_TOKEN</code> environment variable is set in cPanel and is currently
+          <span class="badge ok">active</span> — it overrides the value below.
+        </div>
+      {% endif %}
+
+      {% if bot_info %}
+        {% if bot_info.ok %}
+          <div class="hint" style="margin-top:8px;">
+            Connected as <b>@{{ bot_info.result.username }}</b> <span class="badge ok">online</span>
+          </div>
+        {% else %}
+          <div class="hint" style="margin-top:8px;">
+            Could not verify bot: {{ bot_info.description }} <span class="badge no">error</span>
+          </div>
+        {% endif %}
+      {% endif %}
+
+      <form method="POST">
+        <input type="hidden" name="action" value="save_token" />
+        <label for="bot_token">Telegram Bot API token</label>
+        <input type="password" name="bot_token" id="bot_token" value="{{ bot_token }}"
+               placeholder="123456789:AAExampleTokenFromBotFather" />
+        <div class="hint">
+          Get this from <a href="https://t.me/BotFather" target="_blank">@BotFather</a> on Telegram
+          (send <code>/newbot</code> or <code>/token</code>).
+          You can also set it as an environment variable named <code>BOT_TOKEN</code>
+          in cPanel's "Environment variables" section instead of storing it here.
+        </div>
+        <div class="actions">
+          <button type="submit">Save token</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Channels &amp; groups</h2>
+      <div class="hint">
+        Add the bot as admin to your channel/group first, then add its numeric chat ID here
+        (channels usually look like <code>-1001234567890</code>, or use <code>@channelusername</code>
+        for public channels).
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Chat ID</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for c in channels %}
+          <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.chat_id }}</td>
+            <td>
+              <form method="POST" style="margin:0;">
+                <input type="hidden" name="action" value="delete_channel" />
+                <input type="hidden" name="index" value="{{ loop.index0 }}" />
+                <button type="submit" class="danger">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="hint">No channels added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <form method="POST" style="margin-top:18px;">
+        <input type="hidden" name="action" value="add_channel" />
+        <div class="row">
+          <div>
+            <label for="channel_name">Display name</label>
+            <input type="text" name="channel_name" id="channel_name" placeholder="My Announcements Channel" />
+          </div>
+          <div>
+            <label for="channel_id">Chat ID or @username</label>
+            <input type="text" name="channel_id" id="channel_id" placeholder="-1001234567890" />
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit">Add channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
